@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0090e3">
+<title>Kees van de Week · De Game | Coolblue Leeuwarden</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#0090e3;--blue-d:#0069a6;--ink:#003366;--orange:#ff6600;--orange-d:#e05a00;
+  --bg:#eef5fb;--card:#fff;--text:#1d2a36;--muted:#5f6f80;--line:#dbe4ec;
+  --ok:#00a650;--warn:#f5a000;--err:#e50000;--r:14px;--gap:14px;
+  --shadow:0 4px 18px rgba(0,51,102,.08);
+  font-family:'Open Sans',system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+html[data-device=monitor]{font-size:clamp(16px,.95vw,22px)}
+html[data-device=laptop]{font-size:15px}
+body{margin:0;background:var(--bg);color:var(--text);line-height:1.45;min-height:100dvh}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+input{font:inherit;padding:.75rem .9rem;border:1.5px solid var(--line);border-radius:10px;width:100%;background:#fff;color:var(--text)}
+h2{font-size:1.15rem;margin:0 0 .6rem;color:var(--ink)}
+h3{font-size:1rem;margin:1rem 0 .5rem;color:var(--ink)}
+.muted{color:var(--muted)}.small{font-size:.85rem}
+.hidden{display:none!important}
+
+/* Header */
+header{background:var(--blue);color:#fff;padding:.6rem 1rem;padding-top:max(.6rem,env(safe-area-inset-top));display:flex;align-items:center;gap:.8rem;position:sticky;top:0;z-index:20}
+.logo{width:2.6rem;height:2.6rem;border-radius:50%;background:#fff;color:var(--blue);display:grid;place-items:center;font-weight:800;font-size:1.3rem;flex:none}
+.brand{flex:1;min-width:0}
+.brand b{display:block;font-size:1.1rem;font-weight:800;line-height:1.15}
+.brand span{font-size:.8rem;opacity:.9}
+.chip{background:rgba(255,255,255,.18);color:#fff;padding:.35rem .7rem;border-radius:999px;font-size:.8rem;font-weight:600;white-space:nowrap}
+.player-chip{background:#fff;color:var(--ink)}
+#sync{font-size:.75rem}
+
+/* Layout */
+main{padding:var(--gap);display:grid;gap:var(--gap)}
+.panel{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:1rem;min-width:0}
+html[data-layout=wide] main{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr);height:calc(100dvh - 4rem);overflow:hidden}
+html[data-layout=wide] .panel,html[data-layout=wide] #side{overflow:auto;min-height:0}
+html[data-layout=wide] #side{display:flex;flex-direction:column;gap:var(--gap)}
+html[data-layout=wide] #side .panel{flex:1}
+html[data-layout=wide] nav.bottom{display:none}
+html[data-layout=wide] #side:not(.show-me) #v-me,html[data-layout=wide] #side.show-me #v-team{display:none}
+.sidetabs{display:flex;gap:.4rem;background:var(--card);border-radius:var(--r);padding:.35rem;box-shadow:var(--shadow);flex:none!important}
+.sidetabs button{flex:1;padding:.55rem;background:transparent;color:var(--muted);font-weight:700}
+.sidetabs button[aria-selected=true]{background:var(--blue);color:#fff}
+html[data-layout=narrow] .sidetabs{display:none}
+html[data-layout=narrow] #side{display:contents}
+html[data-layout=narrow] main{padding-bottom:calc(5.2rem + env(safe-area-inset-bottom))}
+html[data-layout=narrow] .view{display:none}
+html[data-layout=narrow] body[data-view=store] #v-store,
+html[data-layout=narrow] body[data-view=talk] #v-talk,
+html[data-layout=narrow] body[data-view=team] #v-team,
+html[data-layout=narrow] body[data-view=me] #v-me{display:block}
+nav.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:20}
+nav.bottom button{background:none;padding:.55rem .2rem .6rem;color:var(--muted);font-size:.75rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:.1rem;border-radius:0}
+nav.bottom button span{font-size:1.35rem;line-height:1}
+nav.bottom button[aria-selected=true]{color:var(--blue);box-shadow:inset 0 3px 0 var(--orange)}
+
+/* Store map */
+.map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#dfeaf4;padding:6px;border-radius:12px;margin-bottom:1rem}
+.zone{background:#fff;border-radius:9px;padding:.45rem;min-height:4.6rem;position:relative;display:flex;flex-direction:column;gap:.3rem}
+.zone .zn{font-size:.72rem;font-weight:700;color:var(--ink)}
+.zone .kz{display:flex;flex-wrap:wrap;gap:4px}
+.ktok{width:2.1rem;height:2.1rem;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;font-size:1.1rem;box-shadow:0 2px 6px rgba(0,0,0,.18);padding:0}
+.ktok.done{background:#c7d3de}
+.ktok.feat{outline:3px solid #ffd400}
+@media (prefers-reduced-motion:no-preference){.ktok:not(.done){animation:bob 2.2s ease-in-out infinite}}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.ticket{display:flex;gap:.7rem;align-items:flex-start;width:100%;text-align:left;background:#f6f9fc;border:1.5px solid var(--line);padding:.7rem;margin-bottom:.5rem;color:var(--text)}
+.ticket:hover{border-color:var(--blue)}
+.ticket .num{flex:none;background:var(--ink);color:#fff;border-radius:8px;padding:.3rem .45rem;font-weight:800;font-size:.8rem}
+.ticket b{display:block;color:var(--ink)}
+.tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.3rem}
+.tag{font-size:.7rem;font-weight:700;padding:.15rem .45rem;border-radius:999px;background:#e3f1fb;color:var(--blue-d)}
+.tag.o{background:#ffe8d9;color:#b34700}.tag.g{background:#dff5e8;color:#00733a}.tag.y{background:#fff4c2;color:#7a5c00}
+
+/* Talk */
+#v-talk{display:flex;flex-direction:column}
+.scene{display:flex;gap:.8rem;align-items:center;border-bottom:1px solid var(--line);padding-bottom:.8rem;margin-bottom:.6rem}
+.kees{flex:none;width:4rem;height:4rem;border-radius:50%;background:linear-gradient(145deg,#ffd9a8,#f3b77a);display:grid;place-items:center;font-size:2.2rem;position:relative;border:3px solid var(--blue)}
+.kees small{position:absolute;bottom:-.55rem;background:var(--blue);color:#fff;font-size:.6rem;font-weight:800;padding:0 .4rem;border-radius:6px}
+.moodbar{height:.6rem;background:#e7edf3;border-radius:999px;overflow:hidden;margin-top:.3rem}
+.moodbar i{display:block;height:100%;transition:width .4s,background .4s}
+.chat{flex:1;overflow:auto;display:flex;flex-direction:column;gap:.55rem;padding:.2rem .1rem .6rem;min-height:12rem}
+.msg{max-width:88%;padding:.65rem .85rem;border-radius:14px;font-size:.95rem}
+.msg.k{background:#f0f4f8;border-top-left-radius:4px;align-self:flex-start}
+.msg.k::before{content:'Kees';display:block;font-size:.7rem;font-weight:800;color:var(--blue-d)}
+.msg.me{background:var(--blue);color:#fff;border-top-right-radius:4px;align-self:flex-end}
+.msg.nar{align-self:center;background:none;color:var(--muted);font-style:italic;font-size:.85rem;text-align:center;max-width:95%}
+.msg.fb{align-self:stretch;max-width:100%;font-size:.85rem;border-left:4px solid}
+.fb.s3{background:#e8f8ef;border-color:var(--ok)}.fb.s1{background:#fff6e0;border-color:var(--warn)}.fb.s0{background:#fde9e9;border-color:var(--err)}
+.typing{align-self:flex-start;background:#f0f4f8;padding:.6rem .9rem;border-radius:14px;letter-spacing:.2rem}
+.opts{display:grid;gap:.5rem;padding-top:.6rem;border-top:1px solid var(--line)}
+.opt{background:#fff;border:2px solid var(--line);text-align:left;padding:.8rem .9rem;color:var(--text);display:flex;gap:.6rem;align-items:flex-start;min-height:3rem}
+.opt:hover:not(:disabled){border-color:var(--blue);background:#f3f9fe}
+.opt kbd{flex:none;background:var(--ink);color:#fff;border-radius:6px;padding:0 .4rem;font-family:inherit;font-weight:800;font-size:.8rem;line-height:1.5rem}
+.opt:disabled{opacity:.45;text-decoration:line-through;cursor:not-allowed}
+.helpbtn{background:#fff4c2;color:#7a5c00;font-weight:700;padding:.55rem .8rem;justify-self:start}
+html[data-device=mobiel] .opt{min-height:3.4rem;font-size:1rem}
+.empty{text-align:center;padding:2rem 1rem;color:var(--muted)}
+.empty .kees{margin:0 auto 1rem;width:5rem;height:5rem;font-size:2.8rem}
+
+/* Buttons */
+.btn{background:var(--orange);color:#fff;font-weight:800;padding:.75rem 1.1rem}
+.btn:hover{background:var(--orange-d)}
+.btn.sec{background:#e3f1fb;color:var(--blue-d)}
+.btn.blue{background:var(--blue)}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+
+/* End screen */
+.endcard{text-align:center;padding:.5rem 0}
+.endcard .big{font-size:3rem}
+.stars{font-size:1.8rem;letter-spacing:.2rem;color:#ffb400}
+.xpbox{display:grid;grid-template-columns:1fr auto;gap:.2rem .8rem;text-align:left;background:#f6f9fc;border-radius:10px;padding:.8rem;margin:.8rem 0;font-size:.9rem}
+.xpbox b{text-align:right}
+.recap{text-align:left;font-size:.85rem}
+.recap li{margin-bottom:.4rem}
+.unlock{background:#fff4c2;color:#5c4500;border-radius:10px;padding:.6rem;margin:.4rem 0;font-weight:700}
+
+/* Team & me */
+.goal{background:linear-gradient(135deg,var(--blue),var(--blue-d));color:#fff;border-radius:12px;padding:1rem}
+.goal .n{font-size:1.8rem;font-weight:800}
+.track{position:relative;height:1rem;background:rgba(255,255,255,.25);border-radius:999px;margin:1.6rem 0 .4rem}
+.track i{position:absolute;left:0;top:0;bottom:0;background:#ffd400;border-radius:999px;transition:width .5s}
+.track .mk{position:absolute;top:-1.5rem;transform:translateX(-50%);font-size:.7rem;font-weight:700;white-space:nowrap}
+.track .mk::after{content:'';position:absolute;left:50%;top:1.35rem;width:2px;height:1.3rem;background:#fff}
+.track .mk.end{transform:translateX(-100%)}.track .mk.end::after{left:auto;right:0}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:.8rem 0}
+.kpi{background:#f6f9fc;border-radius:10px;padding:.6rem;text-align:center}
+.kpi b{display:block;font-size:1.35rem;color:var(--ink)}
+.kpi span{font-size:.72rem;color:var(--muted)}
+.list{list-style:none;padding:0;margin:0}
+.list li{display:flex;gap:.6rem;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.list li:last-child{border-bottom:0}
+.av{flex:none;width:2rem;height:2rem;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.85rem}
+.grow{flex:1;min-width:0}
+.rw{display:flex;gap:.6rem;align-items:center;padding:.55rem;border-radius:10px;background:#f6f9fc;margin-bottom:.4rem}
+.rw .ic{font-size:1.5rem;flex:none}
+.rw.locked{opacity:.55}
+.rw button{padding:.4rem .7rem;font-size:.8rem;font-weight:700}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.5rem,1fr));gap:.4rem}
+.badge{background:#f6f9fc;border-radius:10px;padding:.5rem .3rem;text-align:center;font-size:.7rem;font-weight:700}
+.badge i{display:block;font-style:normal;font-size:1.6rem}
+.badge.off{filter:grayscale(1);opacity:.4}
+.xpbar{height:.8rem;background:#e7edf3;border-radius:999px;overflow:hidden;margin:.4rem 0}
+.xpbar i{display:block;height:100%;background:var(--orange)}
+.cover{display:flex;flex-wrap:wrap;gap:.35rem}
+.cover span{font-size:.72rem;padding:.25rem .5rem;border-radius:8px;background:#f0f4f8}
+.cover span.full{background:#dff5e8;color:#00733a;font-weight:700}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(0,30,60,.55);display:grid;place-items:center;z-index:50;padding:1rem}
+.modal .box{background:#fff;border-radius:16px;padding:1.3rem;width:min(30rem,100%);max-height:90dvh;overflow:auto}
+.modal label{display:block;font-weight:700;font-size:.85rem;margin:.8rem 0 .3rem}
+.profiles{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}
+.profiles button{background:#e3f1fb;color:var(--blue-d);font-weight:700;padding:.45rem .8rem}
+.err{color:var(--err);font-weight:700;font-size:.85rem;min-height:1.2rem;margin-top:.5rem}
+.toast{position:fixed;left:50%;bottom:6rem;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.7rem 1rem;border-radius:12px;z-index:60;font-weight:700;max-width:90%}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:55;overflow:hidden}
+.confetti i{position:absolute;top:-2rem;font-style:normal;font-size:1.6rem;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110dvh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.confetti{display:none}}
+</style>
+</head>
+<body data-view="store">
+<header>
+  <div class="logo" aria-hidden="true">K</div>
+  <div class="brand"><b>Kees van de Week · De Game</b><span>Coolblue Winkel Leeuwarden · Samen elke dag beter</span></div>
+  <span class="chip" id="device" title="Automatisch herkend apparaat"></span>
+  <span class="chip" id="sync"></span>
+  <button class="chip player-chip" id="playerBtn" aria-label="Wissel speler"></button>
+</header>
+
+<main>
+  <section class="panel view" id="v-store" aria-label="Winkel">
+    <h2>📍 De winkel</h2>
+    <p class="muted small" style="margin-top:-.3rem">Kees heeft zich aangemeld. Tik op een Kees in de winkel of op een ticket om hem te helpen.</p>
+    <div class="map" id="map"></div>
+    <h3>🎟️ Aangemeld bij de aanmeldzuil</h3>
+    <div id="queue"></div>
+  </section>
+
+  <section class="panel view" id="v-talk" aria-label="Gesprek"></section>
+
+  <div id="side">
+    <div class="sidetabs" role="tablist">
+      <button role="tab" id="st-team" aria-selected="true">👥 Team</button>
+      <button role="tab" id="st-me" aria-selected="false">⭐ Mijn voortgang</button>
+    </div>
+    <section class="panel view" id="v-team" aria-label="Team"></section>
+    <section class="panel view" id="v-me" aria-label="Mijn voortgang"></section>
+  </div>
+</main>
+
+<nav class="bottom" role="tablist">
+  <button data-v="store" aria-selected="true"><span>🏬</span>Winkel</button>
+  <button data-v="talk" aria-selected="false"><span>💬</span>Gesprek</button>
+  <button data-v="team" aria-selected="false"><span>👥</span>Team</button>
+  <button data-v="me" aria-selected="false"><span>⭐</span>Ik</button>
+</nav>
+
+<div class="modal hidden" id="modal"><div class="box" id="modalBox"></div></div>
+
+<script>
+/* =====================================================================
+   INSTELLINGEN — pas hier aan
+   ===================================================================== */
+const CONFIG = {
+  // Plak hier de Web-app-URL van Code.gs (eindigt op /exec) voor gedeelde teamscores.
+  // Leeg laten = alles wordt alleen op dit apparaat opgeslagen.
+  API_URL: '',
+  // Pincode voor Beheer als er GEEN API_URL is (met API controleert Code.gs de pincode).
+  LOCAL_ADMIN_PIN: '0000',
+  // Maandag waarop week 1 van de game start: bepaalt welke case "Kees van de Week" (x2 XP) is.
+  SEASON_START: '2026-12-21',
+  // Teamdoel: zoveel XP wil het hele team samen per week halen.
+  TEAM_WEEK_GOAL: 1500,
+  // In-game promoties. mult = in-game "loonsverhoging": XP-vermenigvuldiger.
+  LEVELS: [
+    {min:0,    title:'Nieuwe collega',     mult:1.00},
+    {min:150,  title:'Kees-helper',        mult:1.05},
+    {min:400,  title:'Adviseur',           mult:1.10},
+    {min:750,  title:'Specialist',         mult:1.15},
+    {min:1200, title:'Shiftlead van Kees', mult:1.20},
+    {min:1800, title:'Store-legende',      mult:1.25}
+  ],
+  // Persoonlijke beloningen. real:true = echte beloning, wordt uitgereikt na akkoord in Beheer.
+  REWARDS: [
+    {id:'monster',  xp:250,  icon:'🥫', title:'Blikje Monster',                         real:true},
+    {id:'playlist', xp:500,  icon:'🎵', title:'Kies één dienst de winkelmuziek',        real:true},
+    {id:'taart',    xp:800,  icon:'🍰', title:'Koffie + taart van de shiftlead',        real:true},
+    {id:'shout',    xp:1200, icon:'📣', title:'Shout-out in de Dagstart + Kees-oorkonde',real:true},
+    {id:'bonus',    xp:1800, icon:'🎁', title:'Bonus: cadeaubon (na akkoord storemanager)', real:true}
+  ],
+  // Teambeloningen: vrijgespeeld bij % van het weekdoel.
+  TEAM_REWARDS: [
+    {pct:50,  icon:'📸', title:'Teamshout-out op de winkelpagina'},
+    {pct:100, icon:'🍕', title:'Teamtraktatie'},
+    {pct:150, icon:'🏆', title:'Kees-wisselbeker + extra traktatie'}
+  ]
+};
+</script>
+<script>
+const CASES = [
+{id:'kastje',title:'Van het kastje naar de muur',cat:'Service',zone:'service',prod:'📺 Televisie · €899',diff:3,mood:25,
+intro:'Zaterdagmiddag, het is druk. Kees komt met een grote tv-doos naar de servicebalie. Acht maanden geleden gekocht, het beeld valt weg. Hij heeft al twee keer met de klantenservice gebeld en speciaal vervoer geregeld.',
+t:[
+{k:'Ik ben hier nu al een week mee bezig. Iedere keer moet ik weer iets anders proberen en niemand lost het op. Ik heb bijna €900 betaald en wil vandaag gewoon een nieuwe tv mee!',o:[
+['Wat vervelend dat u hier al een week mee bezig bent én de tv hierheen hebt moeten slepen. Ik help u nu zelf verder. Mag ik even kijken wat er al geprobeerd is?',3,20,'Erkennen en eigenaarschap. Kees merkt dat hij niet opnieuw wordt doorgestuurd.'],
+['Ik snap het. Heeft u uw ordernummer voor me?',1,-5,'Correct, maar zakelijk. Eerst erkennen, dan pas gegevens vragen.'],
+['U valt buiten de tevredenheidsgarantie, dus omruilen kan helaas niet.',0,-25,'Je begint met het "nee" en je hebt nog niets gecontroleerd. Kees hoort alleen dat hij weer niet geholpen wordt.']]},
+{k:'Nou, eindelijk iemand die luistert. Kabels, reset, updates… alles al gedaan. Kun je hem nu gewoon omruilen?',o:[
+['U heeft alles al geprobeerd, dan laat ik u dat niet nóg een keer doen. Ik check uw aankoop en de eerdere contactmomenten, dan weet ik wat er mogelijk is.',3,15,'Eerst bestelling, historie en vastgelegde afspraken controleren, dan pas iets toezeggen.'],
+['Omruilen kan alleen binnen 30 dagen, dus dat gaat niet lukken.',1,-5,'Een conclusie zonder dat je het dossier hebt bekeken. Kees voelt zich afgewimpeld.'],
+['Tuurlijk, ik pak er even een nieuwe uit het magazijn.',0,-10,'Een toezegging zonder controle. Als je die niet kunt waarmaken, wordt het alleen maar erger.']]},
+{k:'Zie je, dít bedoel ik! Niemand luistert. Ik ga hier niet weg zonder oplossing!',o:[
+['U heeft gelijk, ik had eerst moeten luisteren. Sorry. Ik kijk nu met u wat er al gebeurd is en wat we vandaag kunnen doen.',3,25,'Herstel. Excuses, erkenning en een concreet vervolg draaien het gesprek terug.'],
+['Rustig maar meneer, we gaan het oplossen.',1,0,'"Rustig maar" werkt vaak averechts. Benoem liever wat je gaat doen.'],
+['Dan moet u toch even contact opnemen met de klantenservice.',0,-20,'Precies wat Kees vreesde: wéér van het kastje naar de muur.']]},
+{n:'Je hebt de aankoop en de contactmomenten bekeken: buiten de tevredenheidsgarantie, geen toezegging voor omruiling, geen zichtbare schade.',k:'En? Wat kun je dan wél voor me doen? Ik krijg vanavond vrienden over de vloer om voetbal te kijken.',o:[
+['Ik ben eerlijk: een directe omruiling kan ik u niet zelf toezeggen. Ik overleg nu meteen met mijn shiftlead wat er mogelijk is, ook voor vanavond. Binnen tien minuten weet u waar u aan toe bent.',3,25,'Eerlijk over wat wel en niet kan, een uitzondering via SL/MT en een concreet tijdstip.'],
+['Ik maak een reparatie aan, dan hoort u vanzelf wanneer hij klaar is.',1,0,'Correct proces, maar Kees zit vanavond zonder tv. Denk mee over zijn échte probleem.'],
+['Voetbal kijken is niet echt mijn probleem, sorry.',0,-20,'Je wuift zijn situatie weg. Ook als je het niet kunt oplossen, kun je meedenken.']]},
+{n:'De rij achter Kees wordt steeds langer.',k:'Eerst dit, dan weer dat… en ik sta hier nog steeds met lege handen. Dit is echt belachelijk!',o:[
+['Ik begrijp dat het lang duurt. Ik ga u niet nog een keer doorsturen. Ik vraag een collega de rij over te nemen en kijk samen met u en mijn shiftlead wat er vandaag kan.',3,30,'Rust voor de rij én eigenaar blijven. Je team inschakelen ís de oplossing.'],
+['Ik help eerst even de volgende klant, dan kom ik bij u terug.',1,5,'Begrijpelijk door de rij, maar Kees voelt zich losgelaten. Schakel liever een collega in.'],
+['Als u zo doet, kan ik u niet helpen.',0,-20,'Je maakt het persoonlijk. De-escaleren begint bij jouw toon.']]}],
+end:{top:'Kees voelt zich gehoord en weet precies waar hij aan toe is. Of hij vanavond voetbal kijkt? Spannend. Maar hij is niet opnieuw van het kastje naar de muur gestuurd.',ok:'Kees is rustiger, maar nog niet overtuigd. Hij kent de vervolgstap, al voelt het nog niet als een oplossing.',bad:'Kees loopt boos de winkel uit en belt meteen de klantenservice. Het rondje begint opnieuw…'}},
+
+{id:'dagtelaat',title:'Een dag te laat',cat:'Service',zone:'koffie',prod:'☕ Koffiemachine',diff:2,mood:40,
+intro:'Kees komt na 31 dagen terug met zijn volautomatische koffiemachine. Hij is meerdere keren gebruikt. Kees vindt de koffie niet lekker en wil zijn geld terug.',
+t:[
+{k:'Het is maar één dag! Ga je daar nou echt moeilijk over doen? Ik wil gewoon mijn geld terug.',o:[
+['Balen dat de koffie u tegenvalt, zeker na zo’n aankoop. Ik kijk even met u naar de bestelling, dan weet ik precies waar we staan.',3,15,'Eerst erkennen, daarna de feiten checken.'],
+['Regels zijn regels, 30 dagen is 30 dagen.',0,-20,'Misschien klopt het, maar zo voelt Kees alleen een muur.'],
+['Eén dag? Ach, dat maakt vast niet uit, ik regel het wel.',1,5,'Je belooft een uitzondering die je niet zelf mag maken. Uitzonderingen overleg je altijd met SL of MT.']]},
+{k:'Nou? Je ziet toch dat het maar één dag over is?',o:[
+['Klopt, de tevredenheidsgarantie is net verlopen. Ik wil wel echt met u meedenken. Wat vindt u er niet lekker aan? Vaak zit het in de instellingen of de bonen.',3,15,'Eerlijk én nieuwsgierig naar het echte probleem. Vaak is er een betere oplossing dan geld terug.'],
+['Ja, dan valt u er helaas buiten. Ik kan niets voor u doen.',1,-5,'Eerlijk, maar je sluit het gesprek af in plaats van mee te denken.'],
+['Weet u zeker dat u hem goed gebruikt?',0,-10,'Dat klinkt als een verwijt. Stel je vraag open en neutraal.']]},
+{k:'Dus jij gaat moeilijk doen om één dag? Ongelooflijk.',o:[
+['Ik snap dat het zuur voelt, het is ook maar net. Ik ga niet moeilijk doen, ik kijk met u wat er wél kan. Wat is er niet goed aan de koffie?',3,20,'Je haalt de lading eraf en gaat naar het echte probleem.'],
+['Ik ga het even voor u vragen bij mijn leidinggevende.',1,0,'Overleggen is prima, maar zonder het probleem te kennen heb je weinig te bespreken.'],
+['Dat is het beleid, daar kan ik ook niks aan doen.',0,-15,'Je verschuilt je achter het beleid. Kees voelt zich niet serieus genomen.']]},
+{k:'Hij is gewoon bitter en waterig. Ik had er meer van verwacht voor dat geld.',o:[
+['Dat klinkt als iets wat we kunnen verhelpen. Maalgraad, hoeveelheid en temperatuur maken veel uit. Ik loop het nu met u door. Is het daarna nog niet goed, dan overleg ik met mijn shiftlead.',3,25,'Je pakt het echte probleem aan en houdt via de SL de deur open.'],
+['Misschien moet u andere bonen proberen.',1,5,'Een goede gedachte, maar te kort door de bocht. Laat zien dat je echt helpt.'],
+['Smaak is persoonlijk, daar is geen garantie op.',0,-15,'Klopt feitelijk, maar het gesprek is voorbij. Kees vertrekt met een slecht gevoel.']]},
+{k:'Ik heb geen zin in uitleg, ik wil gewoon mijn geld terug!',o:[
+['Ik hoor u. Ik kan dat niet zelf toezeggen, maar ik leg het nu met uw verhaal voor aan mijn shiftlead. Ondertussen laat ik u zien hoe u de smaak aanpast, dan heeft u hoe dan ook iets aan dit bezoek.',3,25,'Je bent duidelijk over je mandaat, kiest de juiste route voor een uitzondering en geeft Kees toch iets mee.'],
+['Dat gaat helaas niet, maar u kunt een klacht indienen bij de klantenservice.',1,0,'Doorverwijzen voelt als afschuiven.'],
+['Dan had u eerder moeten komen.',0,-20,'Verwijtend. Dit escaleert gegarandeerd.']]}],
+end:{top:'Kees neemt een slokje en kijkt verrast: "Hé, dit is wél lekker!" Hij voelt dat zijn vraag serieus is genomen.',ok:'Kees snapt de regel, al baalt hij nog. Thuis gaat hij de tips proberen.',bad:'Kees vertrekt mopperend en schrijft een review over "die ene dag".'}},
+
+{id:'goedkoop',title:'Goedkoop is goed genoeg',cat:'Advies',zone:'tv',prod:'📺 Televisie',diff:2,mood:55,
+intro:'Kees loopt doelgericht naar de tv-wand. Hij wil de goedkoopste tv uit de winkel.',
+t:[
+{k:'Doe mij maar de goedkoopste tv die jullie hebben. Ik hoef die dure onzin niet. Een tv is een tv.',o:[
+['Helemaal goed, we gaan niet meer uitgeven dan nodig. Waar gaat u de tv vooral voor gebruiken?',3,10,'Je respecteert zijn budget en stelt een open behoeftevraag.'],
+['Die goedkoopste is eigenlijk niet zo goed, hoor.',1,-5,'Je kraakt zijn keuze af zonder te weten wat hij nodig heeft.'],
+['Prima, die staat daar. Wilt u afrekenen?',0,-15,'Snel, maar zonder advies. De kans is groot dat Kees straks terugkomt.']]},
+{k:'Vooral sport kijken. En ik game best fanatiek. Maar ik ga echt geen €1.500 uitgeven.',o:[
+['Dan zijn twee dingen belangrijk: vloeiend beeld bij snelle bewegingen en weinig vertraging bij gamen. Ik zet de goedkoopste naast een iets duurdere die dat goed doet, dan ziet u zelf het verschil.',3,15,'Je koppelt je advies aan zijn behoefte en laat hem zelf kiezen. Geen druk, wel waarde.'],
+['Dan moet u echt een OLED nemen, dat is het beste.',1,0,'Technisch misschien waar, maar je negeert zijn budget.'],
+['Ach, voor sport maakt het niet zoveel uit.',0,-10,'Dat klopt niet. Juist bij sport en gamen zie je het verschil.']]},
+{k:'Zie je, jullie willen me altijd iets duurders aansmeren.',o:[
+['Nee hoor, als de goedkoopste bij u past, verkoop ik u die met plezier. Waar gebruikt u hem vooral voor? Dan weet ik zeker dat u er blij mee wordt.',3,20,'Je herstelt het vertrouwen door zijn keuze te respecteren en nieuwsgierig te blijven.'],
+['Dat is niet zo, we geven gewoon eerlijk advies.',1,0,'Dat klinkt verdedigend. Laat het liever zien dan zeggen.'],
+['Dan moet u het zelf weten.',0,-15,'Je haakt af en Kees vertrekt zonder goed advies.']]},
+{n:'Je zet twee tv’s naast elkaar en start een voetbalwedstrijd.',k:'Hmm, ik zie het verschil wel. Maar is dat die €200 extra waard?',o:[
+['Dat bepaalt u. Kijkt u elke week voetbal en gamet u veel, dan ziet u het verschil elke dag. Voor gewoon tv-kijken is de goedkoopste ook prima. Wat voelt goed?',3,20,'Eerlijk, onderbouwd en de keuze bij Kees. Zo verkoop je zonder te pushen.'],
+['Zeker weten, die moet u hebben!',1,5,'Enthousiast, maar het voelt als pushen.'],
+['Er is vandaag geen korting, dus het is nu of nooit.',0,-10,'Valse urgentie maakt het vertrouwen kapot.']]},
+{k:'Weet je wat, ik kijk wel even online.',o:[
+['Goed idee om rustig te vergelijken! Zal ik de twee modellen die bij uw sport en games passen voor u opschrijven? Dan vergelijkt u appels met appels.',3,25,'Je laat hem gaan met waardevol advies. Grote kans dat hij terugkomt.'],
+['Online is het echt niet goedkoper, hoor.',1,0,'Dat klinkt defensief en is waarschijnlijk niet onderbouwd.'],
+['Oké, fijne dag.',0,-15,'Een gemiste kans om een goede indruk achter te laten.']]}],
+end:{top:'Kees gaat naar huis met een tv die echt bij zijn sport en games past, en met het gevoel dat hij zelf heeft gekozen.',ok:'Kees denkt er nog even over na, maar weet nu waar hij op moet letten.',bad:'Kees koopt elders een tv die niet bij zijn wensen past.'}},
+
+{id:'nooitvallen',title:'Ik laat nooit iets vallen',cat:'Zekerheidspakket',zone:'telefonie',prod:'📱 Smartphone · €1.200',diff:2,mood:60,
+intro:'Kees koopt een smartphone van €1.200. Zodra je over een Zekerheidspakket begint, onderbreekt hij je.',
+t:[
+{k:'Zekerheidspakket? Ik ben toch geen klein kind? Ik laat mijn telefoon echt niet vallen.',o:[
+['Haha, dat geloof ik meteen! Mag ik vragen waar u uw telefoon allemaal voor gebruikt? Werk, onderweg, sporten?',3,10,'Je gaat luchtig mee en bent nieuwsgierig naar zijn situatie.'],
+['Dat zegt iedereen, maar heel veel mensen laten hun telefoon toch vallen.',1,-5,'Dat voelt betweterig en je kunt het niet onderbouwen.'],
+['Oké, dan niet.',0,-15,'Je stopt met adviseren en Kees mist mogelijk relevante informatie.']]},
+{k:'Vooral voor werk, ik sta veel op de bouw. En mijn dochter pakt hem ook weleens.',o:[
+['Dan is het juist interessant. Op de bouw gaat er snel iets mis, ook als je voorzichtig bent. Bij een toestel van €1.200 kan één schade flink oplopen. Ik leg kort uit wat het pakket dekt, en u beslist.',3,15,'Je koppelt de meerwaarde aan zíjn situatie en laat de keuze bij hem.'],
+['Dan moet u hem zeker nemen!',1,0,'Te snel en te pusherig.'],
+['Op de bouw? Dan is hij binnen een week kapot.',0,-10,'Overdreven en negatief.']]},
+{k:'Jullie proberen ook overal extra geld aan te verdienen, hè?',o:[
+['Snap ik dat het zo voelt. Ik vertel het omdat het bij een dure telefoon echt verschil kan maken, maar u beslist. Hoe gebruikt u uw telefoon eigenlijk?',3,20,'Je erkent zijn gevoel, bent eerlijk over je bedoeling en gaat terug naar zijn behoefte.'],
+['Nee hoor, het is echt voor uw eigen bestwil.',1,0,'Goed bedoeld, maar betuttelend.'],
+['Ik moet het van mijn baas vragen.',0,-15,'Je ondermijnt je eigen advies en dat van Coolblue.']]},
+{n:'Kees vertelt dat hij veel op de bouw werkt.',k:'Oké… en als er toch iets gebeurt? Hoe werkt dat dan?',o:[
+['Ik laat het u precies zien: wat er gedekt is, wat níet en hoe u een schade meldt. Dan weet u zeker waar u aan toe bent.',3,20,'Transparant. Ook benoemen wat níet gedekt is, bouwt vertrouwen.'],
+['Dan regelen wij gewoon alles voor u.',1,5,'Klinkt fijn, maar te vaag. Je wekt misschien verwachtingen die niet kloppen.'],
+['Dat staat allemaal in de voorwaarden online.',0,-15,'Je schuift het af en Kees haakt af.']]},
+{k:'Nee, laat maar. Ik wil gewoon de telefoon.',o:[
+['Helemaal goed! Dan zorg ik dat u met een goed beschermde telefoon de deur uitgaat. Mag ik u nog een stevig hoesje en een screenprotector voor op de bouw laten zien?',3,25,'Je respecteert zijn nee en helpt toch met passend advies.'],
+['Weet u het zeker? Het is echt aan te raden.',1,0,'Nog een keer aandringen na een duidelijk nee.'],
+['Prima, maar kom niet klagen als hij kapot is.',0,-15,'Onvriendelijk en dreigend.']]}],
+end:{top:'Kees maakt een weloverwogen keuze en voelt zich goed geadviseerd, niet verkocht.',ok:'Kees koopt zijn telefoon en kent in elk geval zijn opties.',bad:'Kees voelt zich onder druk gezet en rekent geïrriteerd af.'}},
+
+{id:'zitgoed',title:'Ik zit al goed',cat:'Coolblue Energie',zone:'energie',prod:'⚡ Wasmachine + Energie',diff:2,mood:55,
+intro:'Tijdens een adviesgesprek over een wasmachine maak je een bruggetje naar Coolblue Energie.',
+t:[
+{k:'Energie? Ik zit al jaren bij dezelfde leverancier. Geen zin in al dat gedoe, het werkt toch prima?',o:[
+['Fijn dat het goed loopt! Mag ik vragen wat u er zo prettig aan vindt?',3,10,'Je toont oprechte interesse zonder te pushen. Zo ontdek je of het relevant is.'],
+['Maar bij ons kunt u vast veel besparen!',1,-5,'Een belofte zonder dat je zijn situatie kent.'],
+['Oké, sorry dat ik het vroeg.',0,-10,'Je haakt meteen af en ontdekt niet of het relevant is.']]},
+{k:'Het is vooral makkelijk. Al zag ik laatst wel dat mijn termijnbedrag omhoog ging.',o:[
+['Dat hoor ik vaker. Een Energie-specialist kan vrijblijvend met u meekijken of het voor u interessant is. U zit nergens aan vast. Zal ik dat voor u laten regelen?',3,15,'Je pakt zijn signaal op en legt uit dat een lead vrijblijvend is.'],
+['Dan moet u echt overstappen!',1,0,'Te snel. Kees wil geen druk.'],
+['Daar kan ik niks mee, ik verkoop alleen wasmachines.',0,-10,'Een gemiste kans. Hij gaf je een duidelijk signaal.']]},
+{k:'Sinds wanneer verkoopt een elektronicawinkel energie? Verkoop me gewoon een wasmachine.',o:[
+['Terechte vraag! We denken ook na de aankoop graag mee over energieverbruik. Maar eerst zoeken we samen de juiste wasmachine. Hoe vaak wast u per week?',3,20,'Een kort antwoord en terug naar zijn vraag. Later kun je de brug opnieuw slaan.'],
+['Coolblue Energie is echt heel goed, hoor.',1,0,'Geen antwoord op zijn vraag.'],
+['Dat is gewoon iets wat we moeten vragen.',0,-15,'Je ondermijnt het product en jezelf.']]},
+{n:'Jullie hebben samen de juiste wasmachine gekozen. Bij de kassa vertelt Kees dat zijn termijnbedrag laatst omhoog ging. Je noemt de vrijblijvende check.',k:'En dan zit ik straks zeker ineens vast aan een contract?',o:[
+['Nee, een lead is alleen een vrijblijvend gesprek. U beslist daarna zelf of u iets doet.',3,20,'Eerlijk en duidelijk over de vervolgstappen.'],
+['Nee joh, dat valt reuze mee.',1,5,'Te vaag. Leg uit wat er gebeurt.'],
+['Dat ligt eraan wat u tekent.',0,-15,'Dat wekt wantrouwen.']]},
+{k:'Je blijft er maar over doorgaan, hè?',o:[
+['U heeft gelijk, ik laat het los. Wordt u er later toch nieuwsgierig naar, dan kunt u altijd bij ons terecht. Zullen we de wasmachine helemaal goed regelen?',3,25,'Respect bouwt vertrouwen op. Een goed gevoel nu levert later vaak alsnog een lead op.'],
+['Nog één ding over Energie…',1,0,'Aandringen na een duidelijke grens.'],
+['Ik moet het gewoon vragen, sorry.',0,-15,'Dat klinkt als een verkooppraatje waar je zelf niet in gelooft.']]}],
+end:{top:'Kees gaat blij naar huis met zijn wasmachine en staat open voor een vrijblijvend gesprek over zijn energiecontract.',ok:'Kees weet dat Coolblue Energie bestaat en voelde zich niet onder druk gezet.',bad:'Kees ergert zich aan het "verkooppraatje" en rekent snel af.'}},
+
+{id:'manager',title:'Ik wil je manager spreken',cat:'Klantbeleving',zone:'computers',prod:'💻 Laptop',diff:3,mood:20,
+intro:'Kees is het niet eens met de oplossing die je biedt en weigert verder met je te praten.',
+t:[
+{k:'Met jou kom ik nergens. Haal je leidinggevende er maar bij!',o:[
+['Dat kan zeker. Mag ik eerst kort samenvatten wat u dwarszit? Dan kan ik het goed doorgeven en hoeft u het niet opnieuw te vertellen.',3,15,'Je honoreert zijn vraag en zorgt voor een warme overdracht.'],
+['Mijn leidinggevende gaat precies hetzelfde zeggen.',1,-5,'Defensief. Je maakt de escalatie groter.'],
+['Die is er niet.',0,-20,'Afwijzen, en misschien niet eens waar, maakt het erger.']]},
+{k:'Ik heb een laptop gekocht op advies van jullie collega en mijn programma draait er niet goed op. Die collega zei van wel!',o:[
+['Wat vervelend, u heeft er juist op vertrouwd. Ik ga niet speculeren over wat er gezegd is, maar ik kijk nu met u wat u nodig heeft om dat programma goed te laten draaien.',3,15,'Je valt je collega niet af en richt je op de oplossing.'],
+['Dat had mijn collega niet mogen zeggen.',1,0,'Je valt je collega af en dat schaadt het vertrouwen in het hele team.'],
+['Weet u zeker dat u het goed gevraagd heeft?',0,-15,'Je legt de schuld bij Kees.']]},
+{k:'Zie je wel! Jullie houden elkaar de hand boven het hoofd.',o:[
+['Ik begrijp hoe dat overkomt. Ik haal mijn shiftlead erbij en ik blijf er zelf ook bij, zodat we het samen oplossen.',3,20,'Escaleren mag, zolang je zelf eigenaar blijft.'],
+['Ik kan er ook niks aan doen.',1,0,'Machteloos en afstandelijk.'],
+['Dan moet u maar ergens anders kopen.',0,-20,'Hier verliest Coolblue een klant.']]},
+{n:'Je shiftlead komt erbij. Jij hebt haar al kort bijgepraat.',k:'Nou, wat gaan jullie eraan doen?',o:[
+['We kijken samen naar wat het programma nodig heeft en welke laptop wél past. Daarna bekijken we of omruilen binnen de tevredenheidsgarantie mogelijk is.',3,25,'Een warme overdracht plus een concrete oplossing binnen de kaders.'],
+['Mijn shiftlead gaat het verder oplossen.',1,5,'Je draagt over, maar haakt dan af. Blijf erbij.'],
+['Dat moet u eigenlijk zelf thuis even uitzoeken.',0,-15,'Je schuift het probleem terug naar Kees.']]},
+{n:'Kees praat steeds harder. Andere klanten kijken om.',k:'Ik vind dit echt schandalig!',o:[
+['Ik snap dat u boos bent. Zullen we even daar aan de zijkant gaan zitten? Dan haal ik mijn shiftlead erbij en lossen we het samen rustig op.',3,30,'Even weg van de drukte, zelf rustig blijven en samen oplossen. Klassieke de-escalatie.'],
+['Meneer, wilt u wat zachter praten?',1,0,'Begrijpelijk, maar het voelt als een terechtwijzing.'],
+['Als u zo doet, moet u de winkel verlaten.',0,-20,'Te vroeg en te hard. Bewaar dit voor echte grensoverschrijding en overleg altijd met SL of MT.']]}],
+end:{top:'Kees is gekalmeerd en vertrekt met een laptop die wél bij hem past. "Jullie hebben het toch maar netjes opgelost."',ok:'Kees is rustiger. De shiftlead neemt het over en er staat een vervolgafspraak.',bad:'Kees vertrekt boos. Maandag komt zijn klacht binnen bij de klantenservice.'}},
+
+{id:'privacy',title:'Zet die gegevens even op mijn naam',cat:'Integriteit',zone:'service',prod:'📦 Bestelling partner',diff:2,mood:50,
+intro:'Kees wil informatie over een bestelling van zijn partner. Hij kan niet aantonen dat hij die informatie mag opvragen.',
+t:[
+{k:'Ik wil even weten waar de bestelling van mijn vrouw blijft. Doe niet zo moeilijk met die privacyregels!',o:[
+['Ik help u graag! Om haar gegevens te beschermen, mag ik informatie alleen met de besteller zelf delen. Is uw vrouw misschien telefonisch bereikbaar?',3,10,'Behulpzaam én privacy-proof, met meteen een alternatief.'],
+['Wat is het ordernummer? Dan kijk ik even.',0,10,'Je deelt mogelijk gegevens met iemand die daar niet bevoegd voor is. Dat is een AVG-risico.',1],
+['Nee, dat mag niet.',1,-5,'Klopt, maar zonder uitleg of alternatief voelt het als onwil.']]},
+{k:'Ze zit op haar werk, ze kan niet bellen. Ik ben haar man, hoor!',o:[
+['Dat geloof ik graag. Toch bescherm ik uw gegevens net zo goed als de hare. Ze kan de status zelf zien in haar account of in de mail van Coolblue. Kan ze die naar u doorsturen?',3,15,'Je legt uit waarom en biedt een praktische route.'],
+['Regels zijn regels.',1,0,'Klopt, maar het voelt kil.'],
+['Nou, vooruit dan, ik vertel het u wel even.',0,10,'Je kiest voor gemak in plaats van integriteit. Dit mag niet.',1]]},
+{k:'Belachelijk! Ik sta hier toch voor haar?',o:[
+['Ik begrijp dat het onhandig voelt. Ik doe dit om de gegevens van uw vrouw te beschermen, en dat zou ik bij u ook doen. Ik kan u wél laten zien hoe ze de status zelf checkt.',3,20,'Empathie, uitleg en een alternatief.'],
+['Ik mag het echt niet, sorry.',1,0,'Eerlijk, maar Kees staat met lege handen.'],
+['Hoe weet ik nou dat het echt uw vrouw is?',0,-15,'Dat klinkt als een beschuldiging.']]},
+{n:'Kees appt zijn vrouw. Even later laat hij haar doorgestuurde bevestigingsmail zien.',k:'Oké. Ze heeft me de mail gestuurd. Kun je nu helpen?',o:[
+['Zeker! Ik leg u uit wat de status in die mail betekent en wanneer u de bestelling ongeveer kunt verwachten. Wil ze iets wijzigen, dan moet ze dat zelf even doen.',3,20,'Je helpt met de informatie die Kees al heeft, zonder extra gegevens te delen. Wijzigingen laat je bij de besteller.'],
+['Dan zoek ik er nu alles bij op in het systeem.',1,5,'Pas op: deel niet meer dan wat Kees al weet.'],
+['Nee, ik help alleen uw vrouw zelf.',0,-10,'Te star. Je kunt wel uitleggen wat hij al heeft.']]},
+{k:'Dan ga ik wel naar een winkel die wél normaal doet.',o:[
+['Dat begrijp ik. Ik help u graag toch op weg: in de app of mail van uw vrouw staat precies waar de bestelling is. Zal ik laten zien waar dat staat?',3,25,'Je blijft vriendelijk en behulpzaam binnen de regels.'],
+['Dat mag u zelf weten.',1,0,'Je laat de klantrelatie los.'],
+['Vooruit, geef me haar naam maar.',0,10,'Onder druk de regels loslaten is een datalek-risico.',1]]}],
+end:{top:'Kees snapt het en is zelfs een beetje gerustgesteld: "Fijn dat jullie zo zorgvuldig met onze gegevens omgaan."',ok:'Kees baalt, maar weet hoe zijn vrouw het zelf kan checken.',bad:'Kees vertrekt geïrriteerd zonder dat hij verder is geholpen.'}},
+
+{id:'merktniemand',title:'Dat merkt toch niemand',cat:'Integriteit',zone:'kassa',prod:'🎧 Koptelefoon',diff:3,mood:60,
+intro:'Kees wil een koptelefoon retourneren. Hij geeft toe dat hij hem zelf heeft beschadigd en vraagt of je dat niet wilt vermelden.',
+t:[
+{k:'Kom op, man. Ik heb hem zelf laten vallen, maar zet dat er gewoon niet bij. Voor zo’n groot bedrijf maakt dat toch niks uit?',o:[
+['Fijn dat u zo eerlijk bent. Daarom ben ik dat ook: bij een retour noteer ik altijd wat er echt is gebeurd. Ik kijk wel graag met u wat er wél kan.',3,5,'Integer en vriendelijk. Je waardeert zijn eerlijkheid en zoekt een oplossing.'],
+['Oké, ik zet er gewoon "defect" bij.',0,10,'Je werkt mee aan fraude. Hoe vriendelijk ook, dit kan echt niet.',1],
+['Dat is fraude, meneer.',1,-10,'Inhoudelijk juist, maar beschuldigend. Je kunt integer zijn zonder vijandig te worden.']]},
+{k:'Pff. Wat kan er dan wél?',o:[
+['Ik laat het product beoordelen, en afhankelijk daarvan bekijken we de opties, zoals een reparatie tegen kosten. Heeft u toevallig een Zekerheidspakket of verzekering die schade dekt?',3,15,'Je geeft concreet perspectief en denkt mee over dekking.'],
+['Eigenlijk niks.',1,0,'Waarschijnlijk niet waar, en Kees vertrekt zonder perspectief.'],
+['Had u er maar beter op gepast.',0,-10,'Belerend.']]},
+{k:'Nou zeg, ik ben toch geen crimineel?',o:[
+['Nee, absoluut niet, en zo bedoelde ik het ook niet. Sorry als het zo overkwam. Ik leg eerlijk vast wat er gebeurd is en kijk dan met u wat er wél kan.',3,20,'Herstel: excuses voor je toon, niet voor de regel.'],
+['Dat zeg ik ook niet, maar het blijft fraude.',1,0,'Je herhaalt het beladen woord.'],
+['Vooruit, ik zet er niks bij.',0,10,'Onder druk toch meegaan. Dit is niet integer.',1]]},
+{k:'Dus ik moet het gewoon zelf betalen?',o:[
+['Dat hangt af van de beoordeling en uw dekking. U hoort eerst wat de kosten en de doorlooptijd zijn, en daarna beslist u zelf.',3,20,'Transparant over kosten en tijd, en Kees houdt de regie.'],
+['Waarschijnlijk wel, ja.',1,5,'Eerlijk, maar weinig behulpzaam.'],
+['Dan kan ik hem ook gewoon weer meegeven.',0,-10,'Een gemiste kans om te helpen.']]},
+{k:'Weet je wat? Ik neem hem wel weer mee.',o:[
+['Dat mag natuurlijk. Zal ik eerst nog vertellen wat een reparatie ongeveer inhoudt? Dan kunt u thuis rustig beslissen.',3,25,'Je laat hem gaan met informatie en zonder wrok.'],
+['Prima.',1,0,'Zakelijk, maar koud.'],
+['Ik noteer wel even dat u hier was met schade.',0,-10,'Dat klinkt als een dreigement.']]}],
+end:{top:'Kees knikt: "Eerlijk is eerlijk." Hij weet waar hij aan toe is en voelt zich niet als een boef behandeld.',ok:'Kees is niet blij met de kosten, maar begrijpt je keuze.',bad:'Kees vertrekt boos. Je was misschien integer, maar het gesprek liep vast.'}}
+];
+
+/* =====================================================================
+   VASTE GEGEVENS
+   ===================================================================== */
+const ZONES = [
+  ['entree','🚪 Ingang & aanmeldzuil'],['tv','📺 TV & Audio'],['computers','💻 Computers'],
+  ['koffie','☕ Koffie & keuken'],['huishouden','🧺 Huishouden'],['telefonie','📱 Telefonie'],
+  ['energie','⚡ Energie-plein'],['service','🛠️ Servicebalie'],['kassa','💳 Kassa']
+];
+const CATS = [...new Set(CASES.map(c => c.cat))];
+const BADGES = [
+  {id:'first',   icon:'👋', title:'Eerste Kees',     test:r => r.length >= 1},
+  {id:'perfect', icon:'💎', title:'Foutloos',        test:r => r.some(x => x.perfect)},
+  {id:'rescue',  icon:'🛟', title:'Redder in nood',  test:r => r.some(x => x.rescue)},
+  {id:'team',    icon:'🤝', title:'Teamspeler',      test:r => r.filter(x => x.help && x.ending === 'top').length >= 1},
+  {id:'week',    icon:'⭐', title:'Kees van de Week', test:r => r.some(x => x.featured && x.ending === 'top')},
+  {id:'all',     icon:'🧭', title:'Allrounder',      test:r => CATS.every(c => r.some(x => caseById(x.caseId) && caseById(x.caseId).cat === c))},
+  {id:'ten',     icon:'🔟', title:'Kees-vriend',     test:r => r.length >= 10},
+  {id:'legend',  icon:'👑', title:'Alle Kezen blij', test:r => CASES.every(c => r.some(x => x.caseId === c.id && x.ending === 'top'))}
+];
+const LS = 'kvdw_game_v1';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* =====================================================================
+   OPSLAG
+   ===================================================================== */
+let DB = loadDB();
+let SERVER = null, online = false, syncMsg = '';
+let G = null; // lopend gesprek
+
+function loadDB(){
+  try { const d = JSON.parse(localStorage.getItem(LS)); if (d && d.v === 1) return d; } catch(e){}
+  return {v:1, profiles:[], current:'', code:'', results:[], claims:[], pending:[]};
+}
+function saveDB(){ localStorage.setItem(LS, JSON.stringify(DB)); }
+const useApi = () => !!CONFIG.API_URL;
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+function allResults(){
+  if (!useApi()) return DB.results;
+  const s = (SERVER && SERVER.results) || [];
+  const ids = new Set(s.map(x => x.id));
+  return s.concat(DB.pending.filter(p => p.action === 'result' && !ids.has(p.data.id)).map(p => p.data));
+}
+function allClaims(){
+  if (!useApi()) return DB.claims;
+  const s = (SERVER && SERVER.claims) || [];
+  const ids = new Set(s.map(x => x.id));
+  return s.concat(DB.pending.filter(p => p.action === 'claim' && !ids.has(p.data.id)).map(p => p.data));
+}
+
+async function api(action, data){
+  const r = await fetch(CONFIG.API_URL, {method:'POST', body: JSON.stringify({action, code: DB.code, data})});
+  return r.json();
+}
+async function pull(){
+  if (!useApi() || !DB.code) return;
+  try {
+    const r = await fetch(CONFIG.API_URL + '?action=state&code=' + encodeURIComponent(DB.code));
+    const j = await r.json();
+    if (j.ok){ SERVER = j; online = true; syncMsg = ''; }
+    else { online = false; syncMsg = j.error || 'Fout'; }
+  } catch(e){ online = false; syncMsg = 'Geen verbinding'; }
+  renderAll();
+}
+async function flush(){
+  if (!useApi() || !DB.code || !DB.pending.length) return;
+  for (const p of [...DB.pending]){
+    try {
+      const j = await api(p.action, p.data);
+      if (j.ok || j.duplicate){ DB.pending = DB.pending.filter(x => x !== p); saveDB(); }
+      else { syncMsg = j.error || 'Opslaan mislukt'; break; }
+    } catch(e){ break; }
+  }
+  await pull();
+}
+function store(action, data){
+  if (useApi()){ DB.pending.push({action, data}); saveDB(); flush(); }
+  else { (action === 'result' ? DB.results : DB.claims).push(data); saveDB(); }
+}
+
+/* =====================================================================
+   REKENWERK
+   ===================================================================== */
+const caseById = id => CASES.find(c => c.id === id);
+function isoWeek(d = new Date()){
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day);
+  const y = t.getUTCFullYear(), w = Math.ceil(((t - Date.UTC(y,0,1)) / 864e5 + 1) / 7);
+  return y + '-W' + String(w).padStart(2,'0');
+}
+function featuredCase(){
+  const start = new Date(CONFIG.SEASON_START + 'T00:00:00');
+  const n = Math.max(0, Math.floor((Date.now() - start) / (7 * 864e5)));
+  return CASES[n % CASES.length];
+}
+const mine = (name = DB.current) => allResults().filter(r => r.player === name);
+const xpOf = rs => rs.reduce((a, r) => a + (+r.xp || 0), 0);
+function levelOf(xp){
+  let i = 0; CONFIG.LEVELS.forEach((l, k) => { if (xp >= l.min) i = k; });
+  return {i, ...CONFIG.LEVELS[i], next: CONFIG.LEVELS[i + 1] || null};
+}
+function teamWeek(){
+  const wk = isoWeek(); const rs = allResults().filter(r => r.week === wk);
+  const xp = rs.reduce((a, r) => a + (+r.xp || 0) + (+r.teamBonus || 0), 0);
+  return {rs, xp, pct: Math.round(xp / CONFIG.TEAM_WEEK_GOAL * 100)};
+}
+const moodFace = m => m < 20 ? '😡' : m < 40 ? '😠' : m < 60 ? '😐' : m < 80 ? '🙂' : '😄';
+const moodColor = m => m < 30 ? 'var(--err)' : m < 60 ? 'var(--warn)' : 'var(--ok)';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const initials = n => esc(String(n).trim().slice(0, 2).toUpperCase());
+const $ = s => document.querySelector(s);
+
+/* =====================================================================
+   APPARAAT HERKENNEN
+   ===================================================================== */
+function detectDevice(){
+  const w = innerWidth, h = innerHeight;
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  const phone = /Android.+Mobile|iPhone|iPod|Windows Phone|Mobile Safari/i.test(navigator.userAgent);
+  let d;
+  if (phone || (coarse && Math.min(w, h) < 600)) d = 'mobiel';
+  else if (coarse) d = 'tablet';
+  else if (w >= 1600) d = 'monitor';
+  else d = 'laptop';
+  const layout = (d !== 'mobiel' && w >= 1100) ? 'wide' : 'narrow';
+  const root = document.documentElement;
+  root.dataset.device = d; root.dataset.layout = layout;
+  const lbl = {mobiel:'📱 Mobiel', tablet:'📲 Tablet', laptop:'💻 Laptop', monitor:'🖥️ Monitor'}[d];
+  $('#device').textContent = d === 'monitor' ? `${lbl} ${screen.width}×${screen.height}` : lbl;
+}
+
+/* =====================================================================
+   NAVIGATIE
+   ===================================================================== */
+function go(v){
+  document.body.dataset.view = v;
+  document.querySelectorAll('nav.bottom button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v));
+  if (v === 'team' || v === 'me') sideTab(v);
+  if (document.documentElement.dataset.layout === 'narrow') scrollTo(0, 0);
+}
+function sideTab(v){
+  $('#side').classList.toggle('show-me', v === 'me');
+  $('#st-team').setAttribute('aria-selected', v === 'team');
+  $('#st-me').setAttribute('aria-selected', v === 'me');
+}
+
+/* =====================================================================
+   WINKEL
+   ===================================================================== */
+function renderStore(){
+  const my = mine(), feat = featuredCase(), all = allResults();
+  const done = id => my.some(r => r.caseId === id);
+  $('#map').innerHTML = ZONES.map(([id, name]) => {
+    const ks = CASES.filter(c => c.zone === id);
+    return `<div class="zone"><div class="zn">${name}</div><div class="kz">${ks.map(c =>
+      `<button class="ktok ${done(c.id) ? 'done' : ''} ${c.id === feat.id ? 'feat' : ''}" data-case="${c.id}" title="${esc(c.title)}" aria-label="Help Kees: ${esc(c.title)}">${done(c.id) ? '✓' : moodFace(c.mood)}</button>`).join('')}</div></div>`;
+  }).join('');
+  const order = [...CASES].sort((a, b) => (b.id === feat.id) - (a.id === feat.id) || done(a.id) - done(b.id));
+  $('#queue').innerHTML = order.map(c => {
+    const n = CASES.indexOf(c) + 1, helpers = new Set(all.filter(r => r.caseId === c.id).map(r => r.player)).size;
+    const zone = ZONES.find(z => z[0] === c.zone)[1];
+    return `<button class="ticket" data-case="${c.id}">
+      <span class="num">K-${String(n).padStart(2,'0')}</span>
+      <span class="grow"><b>${esc(c.title)}</b><span class="small muted">${c.prod} · ${zone}</span>
+      <span class="tags"><span class="tag">${c.cat}</span><span class="tag o">${'★'.repeat(c.diff)}${'☆'.repeat(3 - c.diff)}</span>
+      ${c.id === feat.id ? '<span class="tag y">⭐ Kees van de Week · 2× XP</span>' : ''}
+      ${done(c.id) ? '<span class="tag g">✓ Geholpen · oefenen = 25% XP</span>' : ''}
+      <span class="tag">👥 ${helpers} collega${helpers === 1 ? '' : "'s"}</span></span></span></button>`;
+  }).join('');
+}
+
+/* =====================================================================
+   GESPREK
+   ===================================================================== */
+function startCase(id){
+  if (!DB.current){ loginModal(); return; }
+  const c = caseById(id);
+  G = {c, step:0, node:0, mood:c.mood, log:[], picks:[], help:false, helpOff:-1, path:[0], busy:false, opts:null, end:null};
+  G.log.push({w:'nar', t:c.intro});
+  G.log.push({w:'k', t:c.t[0].k});
+  shuffle();
+  go('talk'); renderTalk();
+}
+function shuffle(){
+  const o = G.c.t[G.node].o.map((x, i) => ({x, i}));
+  for (let i = o.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+  G.opts = o; G.helpOff = -1;
+}
+function renderTalk(){
+  const v = $('#v-talk');
+  if (!G){
+    v.innerHTML = `<div class="empty"><div class="kees">🙂<small>KEES</small></div>
+      <h2>Wie helpt Kees?</h2><p>Kies een aangemelde Kees in de winkel. Elk antwoord bepaalt hoe het gesprek verder loopt.</p>
+      <p class="small">${document.documentElement.dataset.device === 'mobiel' ? '' : 'Tip: op een toetsenbord kies je met 1, 2 en 3, en met H vraag je een collega om hulp.'}</p>
+      ${document.documentElement.dataset.layout === 'narrow' ? '<button class="btn" onclick="go(\'store\')">Naar de winkel</button>' : ''}</div>`;
+    return;
+  }
+  if (G.end){ renderEnd(); return; }
+  const c = G.c;
+  v.innerHTML = `<div class="scene"><div class="kees" id="kface">${moodFace(G.mood)}<small>KEES</small></div>
+    <div class="grow"><b style="color:var(--ink)">${esc(c.title)}</b><div class="small muted">${c.prod} · Wending ${G.step + 1}/3</div>
+    <div class="small">Kees-humeur</div><div class="moodbar"><i style="width:${G.mood}%;background:${moodColor(G.mood)}"></i></div></div>
+    <button class="btn sec small" onclick="quitCase()" aria-label="Stoppen">✕</button></div>
+    <div class="chat" id="chat" aria-live="polite">${G.log.map(m => `<div class="msg ${m.w} ${m.c || ''}">${m.t}</div>`).join('')}${G.busy ? '<div class="typing">•••</div>' : ''}</div>
+    <div class="opts">${G.busy ? '' : G.opts.map((o, k) =>
+      `<button class="opt" data-k="${k}" ${G.helpOff === k ? 'disabled' : ''}><kbd>${k + 1}</kbd><span>“${esc(o.x[0])}”</span></button>`).join('') +
+      (!G.help ? `<button class="helpbtn" onclick="askColleague()">🤝 Vraag een collega (1× per case, +10 team-XP)</button>` : '')}</div>`;
+  const ch = $('#chat'); ch.scrollTop = ch.scrollHeight;
+}
+function askColleague(){
+  if (!G || G.help || G.busy) return;
+  G.help = true;
+  G.helpOff = G.opts.findIndex(o => o.x[1] === 0);
+  G.log.push({w:'nar', t:'🤝 Je collega fluistert: "Dat ene antwoord zou ik níet geven…"'});
+  renderTalk();
+}
+function choose(k){
+  if (!G || G.busy || G.end || k === G.helpOff || !G.opts[k]) return;
+  const [txt, s, m, fb, breach] = G.opts[k].x;
+  G.picks.push({node:G.node, txt, s, fb});
+  G.mood = Math.max(G.step === 0 ? 5 : 0, Math.min(100, G.mood + m));
+  G.log.push({w:'me', t:esc(txt)});
+  G.log.push({w:'fb', c:'s' + s, t:(s === 3 ? '✅ Sterk! ' : s === 1 ? '⚠️ Kan beter. ' : '❌ Oei. ') + esc(fb)});
+  if (breach){ finish('breach'); return; }
+  if (G.mood <= 0){ G.log.push({w:'nar', t:'Kees draait zich om en loopt de winkel uit…'}); finish(); return; }
+  const good = s === 3;
+  let next = null;
+  if (G.step === 0) next = good ? 1 : 2;
+  else if (G.step === 1) next = good ? 3 : 4;
+  if (next === null){ finish(); return; }
+  G.busy = true; renderTalk();
+  setTimeout(() => {
+    G.busy = false; G.step++; G.node = next; G.path.push(next);
+    const n = G.c.t[next];
+    if (n.n) G.log.push({w:'nar', t:esc(n.n)});
+    G.log.push({w:'k', t:esc(n.k)});
+    shuffle(); renderTalk();
+  }, reduce ? 0 : 750);
+}
+function finish(forced){
+  const c = G.c, my = mine();
+  const ending = forced || (G.mood >= 70 ? 'top' : G.mood >= 40 ? 'ok' : 'bad');
+  const score = G.picks.reduce((a, p) => a + p.s, 0);
+  const perfect = G.picks.length === 3 && G.picks.every(p => p.s === 3);
+  const rescue = ending === 'top' && G.path.some(n => n === 2 || n === 4);
+  const replay = my.some(r => r.caseId === c.id);
+  const feat = featuredCase().id === c.id && !replay;
+  const lvl = levelOf(xpOf(my));
+  const base = score * 10, endB = {top:40, ok:15, bad:0, breach:0}[ending], perfB = perfect ? 20 : 0, helpB = G.help ? -5 : 0;
+  let xp = ending === 'breach' ? 5 : Math.max(0, base + endB + perfB + helpB);
+  const salary = ending === 'breach' ? 1 : lvl.mult;
+  xp = Math.round(xp * salary * (feat ? 2 : 1) * (replay ? 0.25 : 1));
+  const before = {xp: xpOf(my), badges: BADGES.filter(b => b.test(my)).map(b => b.id), team: teamWeek().pct};
+  const res = {id:uid(), player:DB.current, caseId:c.id, xp, teamBonus:G.help ? 10 : 0, score, max:9, ending, mood:G.mood,
+    help:G.help, rescue, perfect, featured:feat, replay, date:new Date().toISOString(), week:isoWeek()};
+  store('result', res);
+  const after = mine(), axp = xpOf(after);
+  G.end = {ending, res, base, endB, perfB, helpB, salary, feat, replay,
+    newBadges: BADGES.filter(b => b.test(after) && !before.badges.includes(b.id)),
+    newRewards: CONFIG.REWARDS.filter(r => before.xp < r.xp && axp >= r.xp),
+    promo: levelOf(axp).i > levelOf(before.xp).i ? levelOf(axp) : null,
+    teamNew: CONFIG.TEAM_REWARDS.filter(t => before.team < t.pct && teamWeek().pct >= t.pct)};
+  if (ending === 'top' || G.end.promo || G.end.newRewards.length) confetti();
+  renderAll();
+}
+function renderEnd(){
+  const e = G.end, c = G.c;
+  const head = {top:['😄','Kees vertrekt met een glimlach!'], ok:['🙂','Kees is geholpen'], bad:['😠','Kees is niet tevreden'], breach:['⚠️','Grens overschreden']}[e.ending];
+  const txt = e.ending === 'breach' ? 'Kees is misschien tevreden, maar je hebt iets gedaan wat niet mag, zoals gegevens delen of een retour onjuist vastleggen. Integriteit gaat altijd voor een blije klant. Overleg bij twijfel met je SL of MT.' : c.end[e.ending];
+  const stars = e.ending === 'breach' ? 0 : Math.max(1, Math.round(e.res.score / 3));
+  $('#v-talk').innerHTML = `<div class="endcard">
+    <div class="big">${head[0]}</div><h2>${head[1]}</h2><p>${esc(txt)}</p>
+    <div class="stars" aria-label="${stars} van 3 sterren">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+    ${e.promo ? `<div class="unlock">🎉 Promotie! Je bent nu <b>${e.promo.title}</b>, met in-game loonsverhoging naar ×${e.promo.mult.toFixed(2)} XP.</div>` : ''}
+    ${e.newRewards.map(r => `<div class="unlock">${r.icon} Vrijgespeeld: ${esc(r.title)}. Claim hem bij Mijn voortgang!</div>`).join('')}
+    ${e.newBadges.map(b => `<div class="unlock">${b.icon} Nieuwe badge: ${b.title}</div>`).join('')}
+    ${e.teamNew.map(t => `<div class="unlock">${t.icon} TEAMBELONING vrijgespeeld: ${esc(t.title)}!</div>`).join('')}
+    <div class="xpbox">
+      ${e.ending === 'breach' ? '<span>Leer-XP</span><b>5</b>' : `
+      <span>Antwoorden (${e.res.score}/9)</span><b>${e.base}</b>
+      <span>Afloop</span><b>+${e.endB}</b>
+      ${e.perfB ? '<span>Foutloos</span><b>+20</b>' : ''}
+      ${e.helpB ? '<span>Collega gevraagd</span><b>−5</b>' : ''}
+      <span>Kees-salaris</span><b>×${e.salary.toFixed(2)}</b>
+      ${e.feat ? '<span>⭐ Kees van de Week</span><b>×2</b>' : ''}
+      ${e.replay ? '<span>Oefenronde</span><b>×0,25</b>' : ''}`}
+      ${e.res.teamBonus ? '<span>🤝 Samenwerkingsbonus voor het team</span><b>+10</b>' : ''}
+      <span><b style="text-align:left">Totaal verdiend</b></span><b style="color:var(--orange)">${e.res.xp} XP</b>
+    </div>
+    <h3>Terugblik</h3>
+    <ol class="recap">${G.picks.map(p => `<li><b>${p.s === 3 ? '✅' : p.s === 1 ? '⚠️' : '❌'} “${esc(p.txt)}”</b><br><span class="muted">${esc(p.fb)}</span></li>`).join('')}</ol>
+    <div class="row" style="justify-content:center;margin-top:1rem">
+      <button class="btn" onclick="G=null;go('store');renderAll()">Volgende Kees</button>
+      <button class="btn sec" onclick="startCase('${c.id}')">Nog eens oefenen</button>
+    </div></div>`;
+}
+function quitCase(){ if (confirm('Stoppen met dit gesprek? Je voortgang in deze case gaat verloren.')){ G = null; go('store'); renderAll(); } }
+
+/* =====================================================================
+   TEAM
+   ===================================================================== */
+function renderTeam(){
+  const tw = teamWeek(), all = allResults();
+  const max = Math.max(150, ...CONFIG.TEAM_REWARDS.map(t => t.pct));
+  const tops = tw.rs.length ? Math.round(tw.rs.filter(r => r.ending === 'top').length / tw.rs.length * 100) : 0;
+  const players = [...new Set(all.map(r => r.player))];
+  const board = players.map(p => {
+    const rs = all.filter(r => r.player === p);
+    return {p, wk: xpOf(rs.filter(r => r.week === isoWeek())), tot: xpOf(rs), lvl: levelOf(xpOf(rs))};
+  }).sort((a, b) => b.wk - a.wk || b.tot - a.tot);
+  const feed = [...all].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 6);
+  $('#v-team').innerHTML = `<h2>👥 Team Leeuwarden</h2>
+    <div class="goal"><div class="small">Weekdoel ${isoWeek().split('-W')[1]} · samen</div>
+      <div class="n">${tw.xp} / ${CONFIG.TEAM_WEEK_GOAL} XP</div>
+      <div class="track"><i style="width:${Math.min(100, tw.pct / max * 100)}%"></i>
+        ${CONFIG.TEAM_REWARDS.map(t => `<span class="mk ${t.pct === max ? 'end' : ''}" style="left:${t.pct / max * 100}%">${t.icon} ${t.pct}%</span>`).join('')}</div>
+      <div class="small">${tw.pct}% van het doel · ${tw.pct >= 100 ? 'Doel gehaald, top teamwork!' : `Nog ${Math.max(0, CONFIG.TEAM_WEEK_GOAL - tw.xp)} XP te gaan`}</div></div>
+    <div class="kpis"><div class="kpi"><b>${tw.rs.length}</b><span>keer Kees geholpen deze week</span></div>
+      <div class="kpi"><b>${tops}%</b><span>Kees met een glimlach</span></div>
+      <div class="kpi"><b>${new Set(tw.rs.map(r => r.player)).size}</b><span>collega's actief</span></div></div>
+    <h3>🎁 Teambeloningen deze week</h3>
+    ${CONFIG.TEAM_REWARDS.map(t => `<div class="rw ${tw.pct >= t.pct ? '' : 'locked'}"><span class="ic">${t.icon}</span><span class="grow"><b>${esc(t.title)}</b><div class="small muted">bij ${t.pct}% van het weekdoel</div></span>${tw.pct >= t.pct ? '<span class="tag g">✓ Vrijgespeeld</span>' : '<span class="tag">🔒</span>'}</div>`).join('')}
+    <h3>🧩 Teamuitdaging: elke Kees door 3+ collega's geholpen</h3>
+    <div class="cover">${CASES.map(c => { const n = new Set(all.filter(r => r.caseId === c.id).map(r => r.player)).size; return `<span class="${n >= 3 ? 'full' : ''}">${esc(c.title)} · ${n}/3</span>`; }).join('')}</div>
+    <h3>🏅 Wie hielp het team deze week vooruit?</h3>
+    <ul class="list">${board.length ? board.slice(0, 10).map((b, i) => `<li><span class="av">${i < 3 ? ['🥇','🥈','🥉'][i] : initials(b.p)}</span><span class="grow"><b>${esc(b.p)}</b><div class="small muted">${b.lvl.title} · ${b.tot} XP totaal</div></span><b>+${b.wk}</b></li>`).join('') : '<li class="muted">Nog niemand. Wie helpt de eerste Kees?</li>'}</ul>
+    <h3>📰 Laatst geholpen</h3>
+    <ul class="list">${feed.map(r => { const c = caseById(r.caseId); return `<li><span class="av">${initials(r.player)}</span><span class="grow small"><b>${esc(r.player)}</b> hielp Kees met “${esc(c ? c.title : r.caseId)}”</span><span>${{top:'😄',ok:'🙂',bad:'😠',breach:'⚠️'}[r.ending] || ''}</span></li>`; }).join('') || '<li class="muted">Nog geen activiteit.</li>'}</ul>`;
+}
+
+/* =====================================================================
+   MIJN VOORTGANG
+   ===================================================================== */
+function renderMe(){
+  const v = $('#v-me');
+  if (!DB.current){ v.innerHTML = `<h2>⭐ Mijn voortgang</h2><button class="btn" onclick="loginModal()">Aanmelden als speler</button>`; return; }
+  const rs = mine(), xp = xpOf(rs), lvl = levelOf(xp), claims = allClaims().filter(c => c.player === DB.current);
+  const pct = lvl.next ? Math.round((xp - lvl.min) / (lvl.next.min - lvl.min) * 100) : 100;
+  v.innerHTML = `<h2>⭐ ${esc(DB.current)}</h2>
+    <div class="rw"><span class="ic">🎖️</span><span class="grow"><b>${lvl.title}</b>
+      <div class="small muted">${xp} XP · Kees-salaris ×${lvl.mult.toFixed(2)}${lvl.next ? ` · promotie naar ${lvl.next.title} bij ${lvl.next.min} XP` : ' · hoogste rang!'}</div>
+      <div class="xpbar"><i style="width:${pct}%"></i></div></span></div>
+    <h3>🎁 Beloningen</h3>
+    ${CONFIG.REWARDS.map(r => {
+      const cl = claims.find(c => c.rewardId === r.id), open = xp >= r.xp;
+      const act = cl ? `<span class="tag ${cl.status === 'uitgereikt' ? 'g' : 'y'}">${cl.status === 'uitgereikt' ? '✓ Uitgereikt' : '⏳ Aangevraagd'}</span>`
+        : open ? `<button class="btn" data-claim="${r.id}">Claim</button>` : `<span class="tag">🔒 ${r.xp} XP</span>`;
+      return `<div class="rw ${open ? '' : 'locked'}"><span class="ic">${r.icon}</span><span class="grow"><b>${esc(r.title)}</b><div class="small muted">${r.xp} XP${r.real ? ' · uitreiking na akkoord' : ''}</div></span>${act}</div>`;
+    }).join('')}
+    <h3>🏷️ Badges</h3>
+    <div class="badges">${BADGES.map(b => `<div class="badge ${b.test(rs) ? '' : 'off'}"><i>${b.icon}</i>${b.title}</div>`).join('')}</div>
+    <h3>🕘 Mijn gesprekken</h3>
+    <ul class="list">${[...rs].reverse().slice(0, 10).map(r => { const c = caseById(r.caseId); return `<li><span>${{top:'😄',ok:'🙂',bad:'😠',breach:'⚠️'}[r.ending]}</span><span class="grow small"><b>${esc(c ? c.title : r.caseId)}</b><div class="muted">${new Date(r.date).toLocaleDateString('nl-NL')} · ${r.score}/9${r.replay ? ' · oefenronde' : ''}</div></span><b>+${r.xp}</b></li>`; }).join('') || '<li class="muted">Nog geen gesprekken.</li>'}</ul>
+    <div class="row" style="margin-top:1rem"><button class="btn sec" onclick="loginModal()">👤 Wissel speler</button><button class="btn sec" onclick="adminModal()">🔐 Beheer</button></div>`;
+}
+function claim(id){
+  const r = CONFIG.REWARDS.find(x => x.id === id);
+  if (!r || xpOf(mine()) < r.xp || allClaims().some(c => c.player === DB.current && c.rewardId === id)) return;
+  store('claim', {id:uid(), player:DB.current, rewardId:id, status:'aangevraagd', date:new Date().toISOString()});
+  toast(`${r.icon} Aangevraagd! Je shiftlead of storemanager reikt hem uit.`);
+  renderAll();
+}
+
+/* =====================================================================
+   MODALS
+   ===================================================================== */
+function modal(html){ $('#modalBox').innerHTML = html; $('#modal').classList.remove('hidden'); }
+function closeModal(){ $('#modal').classList.add('hidden'); }
+function loginModal(){
+  modal(`<h2>👤 Wie speelt er?</h2>
+    <p class="small muted">Gebruik alleen je voornaam. Er worden geen open antwoorden of persoonsgegevens opgeslagen.</p>
+    ${DB.profiles.length ? `<div class="profiles">${DB.profiles.map(p => `<button data-prof="${esc(p)}">${esc(p)}</button>`).join('')}</div>` : ''}
+    <label for="inName">Voornaam</label><input id="inName" maxlength="24" autocomplete="off" placeholder="Bijv. Lisa">
+    ${useApi() ? `<label for="inCode">Teamcode</label><input id="inCode" value="${esc(DB.code)}" autocomplete="off" placeholder="Krijg je van je shiftlead">` : ''}
+    <div class="err" id="loginErr"></div>
+    <div class="row" style="margin-top:.6rem"><button class="btn" id="loginGo">Start</button>${DB.current ? '<button class="btn sec" onclick="closeModal()">Annuleren</button>' : ''}</div>`);
+  setTimeout(() => $('#inName') && $('#inName').focus(), 50);
+}
+async function doLogin(name){
+  name = String(name || '').trim().replace(/\s+/g, ' ');
+  name = name.charAt(0).toUpperCase() + name.slice(1);
+  if (name.length < 2){ $('#loginErr').textContent = 'Vul je voornaam in.'; return; }
+  if (useApi()){
+    const code = ($('#inCode') ? $('#inCode').value : DB.code).trim();
+    if (!code){ $('#loginErr').textContent = 'Vul de teamcode in.'; return; }
+    DB.code = code;
+  }
+  DB.current = name;
+  if (!DB.profiles.includes(name)) DB.profiles.push(name);
+  saveDB(); closeModal(); G = null; renderAll();
+  await flush(); await pull();
+  if (useApi() && !online && syncMsg) toast('⚠️ ' + syncMsg);
+}
+function adminModal(){
+  modal(`<h2>🔐 Beheer</h2><label for="inPin">Pincode</label><input id="inPin" type="password" inputmode="numeric">
+    <div class="err" id="adminErr"></div><div class="row"><button class="btn" id="adminGo">Openen</button><button class="btn sec" onclick="closeModal()">Sluiten</button></div>`);
+}
+function adminView(pin){
+  if (!useApi() && pin !== CONFIG.LOCAL_ADMIN_PIN){ $('#adminErr').textContent = 'Onjuiste pincode.'; return; }
+  const cl = [...allClaims()].sort((a, b) => (a.status === 'uitgereikt') - (b.status === 'uitgereikt') || String(b.date).localeCompare(String(a.date)));
+  modal(`<h2>🔐 Beheer · beloningen</h2>
+    <ul class="list">${cl.map(c => { const r = CONFIG.REWARDS.find(x => x.id === c.rewardId) || {icon:'🎁', title:c.rewardId};
+      return `<li><span>${r.icon}</span><span class="grow small"><b>${esc(c.player)}</b> · ${esc(r.title)}<div class="muted">${new Date(c.date).toLocaleDateString('nl-NL')}</div></span>
+      ${c.status === 'uitgereikt' ? '<span class="tag g">✓ Uitgereikt</span>' : `<button class="btn blue small" data-hand="${c.id}">Uitgereikt</button>`}</li>`; }).join('') || '<li class="muted">Nog geen aanvragen.</li>'}</ul>
+    <div class="err" id="adminErr"></div>
+    <div class="row" style="margin-top:1rem"><button class="btn sec" id="copyCsv">📋 Kopieer resultaten (CSV)</button>
+    ${useApi() ? '' : '<button class="btn sec" id="resetLocal">🗑️ Wis dit apparaat</button>'}<button class="btn sec" onclick="closeModal()">Sluiten</button></div>`);
+  $('#modalBox').dataset.pin = pin;
+}
+async function handout(id){
+  const pin = $('#modalBox').dataset.pin;
+  if (useApi()){
+    try { const j = await api('handout', {id, pin}); if (!j.ok){ $('#adminErr').textContent = j.error || 'Mislukt'; return; } await pull(); }
+    catch(e){ $('#adminErr').textContent = 'Geen verbinding.'; return; }
+  } else {
+    const c = DB.claims.find(x => x.id === id); if (c){ c.status = 'uitgereikt'; saveDB(); }
+  }
+  adminView(pin); renderAll();
+}
+function copyCsv(){
+  const h = ['date','week','player','caseId','ending','score','xp','teamBonus','help','replay'];
+  const csv = [h.join(';')].concat(allResults().map(r => h.map(k => String(r[k] ?? '').replace(/;/g, ',')).join(';'))).join('\n');
+  navigator.clipboard.writeText(csv).then(() => toast('📋 Gekopieerd. Plak in Google Sheets.'), () => toast('Kopiëren lukte niet.'));
+}
+
+/* =====================================================================
+   KLEINE HELPERS
+   ===================================================================== */
+function toast(t){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); }
+function confetti(){
+  if (reduce) return;
+  const w = document.createElement('div'); w.className = 'confetti';
+  w.innerHTML = Array.from({length:28}, () => `<i style="left:${Math.random() * 100}%;animation-delay:${Math.random() * .4}s">${['💙','🧡','⭐','🎉','🥫'][Math.floor(Math.random() * 5)]}</i>`).join('');
+  document.body.appendChild(w); setTimeout(() => w.remove(), 2200);
+}
+function renderSync(){
+  const s = $('#sync');
+  if (!useApi()){ s.textContent = '💾 Dit apparaat'; s.title = 'Resultaten staan alleen op dit apparaat. Vul API_URL in voor gedeelde teamscores.'; return; }
+  s.textContent = online ? (DB.pending.length ? '🟡 Synchroniseren…' : '🟢 Team-sync') : '🔴 Offline';
+  s.title = syncMsg || 'Resultaten worden gedeeld met het team';
+}
+function renderAll(){
+  $('#playerBtn').textContent = DB.current ? `👤 ${DB.current} · ${levelOf(xpOf(mine())).title}` : '👤 Aanmelden';
+  renderSync(); renderStore(); renderTeam(); renderMe();
+  if (!G || G.end) renderTalk();
+}
+
+/* =====================================================================
+   EVENTS
+   ===================================================================== */
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.case) startCase(t.dataset.case);
+  else if (t.dataset.k !== undefined && t.classList.contains('opt')) choose(+t.dataset.k);
+  else if (t.dataset.v) go(t.dataset.v);
+  else if (t.dataset.claim) claim(t.dataset.claim);
+  else if (t.dataset.prof) doLogin(t.dataset.prof);
+  else if (t.dataset.hand) handout(t.dataset.hand);
+  else if (t.id === 'loginGo') doLogin($('#inName').value);
+  else if (t.id === 'adminGo') adminView($('#inPin').value);
+  else if (t.id === 'copyCsv') copyCsv();
+  else if (t.id === 'resetLocal' && confirm('Alle spelers en resultaten op dit apparaat wissen?')){ localStorage.removeItem(LS); location.reload(); }
+  else if (t.id === 'playerBtn') loginModal();
+  else if (t.id === 'st-team') sideTab('team');
+  else if (t.id === 'st-me') sideTab('me');
+});
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input')){
+    if (e.key === 'Enter') ($('#loginGo') || $('#adminGo') || {click(){}}).click();
+    return;
+  }
+  if (e.key === 'Escape' && !$('#modal').classList.contains('hidden')) closeModal();
+  if (!G || G.end) return;
+  if (['1','2','3'].includes(e.key)) choose(+e.key - 1);
+  if (e.key.toLowerCase() === 'h') askColleague();
+});
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal' && DB.current) closeModal(); });
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { detectDevice(); renderAll(); if (G && !G.end) renderTalk(); }, 150); });
+
+detectDevice();
+renderAll();
+if (!DB.current) loginModal();
+if (useApi()){ flush().then(pull); setInterval(pull, 60000); }
+</script>
+</body>
+</html>
